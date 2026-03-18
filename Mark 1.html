@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayuntamiento de Papantla</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: url('Paisaje.jpg') no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            display: flex;
+            align-items: center; 
+            min-height: 100vh;
+            padding-left: 1%; 
+        }
+        .cuadro-adaptable {
+            width: 300px;
+            background-color: #fffb2b;
+            border: 2px solid #2c3e50;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            z-index: 10;
+        }
+        #contenedor-video {
+            display: none;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 40%;
+            max-width: 1200px;
+            z-index: 5;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .video-info-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+        }
+        #contenedor-video.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+        #info-panel {
+            width: 300px;
+            background-color: #f0f0f0;
+            border: 2px solid #2c3e50;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        #info-description {
+            white-space: pre-line;
+        }
+        #info-panel.visible {
+            opacity: 1;
+        }
+        video {
+            display: none; /* Los videos están ocultos hasta que se llaman */
+            width: 20%;
+            border-radius: 15px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            background-color: #000;
+            flex: 1;
+        }
+        .btn-cerrar {
+            background-color: #ff6e80;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        .btn-cerrar:hover {
+            background-color: #ff0000;
+            box-shadow: 0 0 10px #ff0000;
+        }
+        button {
+            background-color: #18d312;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #ffffff;
+            color: #18d312;
+            box-shadow: 0 0 10px #18d312;
+        }
+    </style>
+</head>
+<body>
+    <div class="cuadro-adaptable">
+        <h1 style="font-size: 1.5rem;">Bienvenido al Ayuntamiento de Papantla</h1>
+        <h3>¿A qué dependencia desea llegar?</h3>
+        <button onclick="reproducirVideo('Presidencia')">Presidencia</button>
+        <button onclick="reproducirVideo('Reclutamiento')">Reclutamiento</button>
+        <button onclick="reproducirVideo('Regidurias')">Regidurias</button>
+        <button onclick="reproducirVideo('Fundo')">Fundo</button>
+    </div>
+    <div id="contenedor-video">
+        <div class="video-info-row">
+            <video id="Presidencia" preload="auto" controls>
+                <source src="Presidencia.mp4" type="video/mp4">
+            </video>
+            
+            <video id="Reclutamiento" preload="auto" controls>
+                <source src="Reclutamiento.mp4" type="video/mp4">
+            </video>
+            
+            <video id="Regidurias" preload="auto" controls>
+                <source src="Regidurias.mp4" type="video/mp4">
+            </video>
+            
+            <video id="Fundo" preload="auto" controls>
+                <source src="Fundo.mp4" type="video/mp4">
+            </video>
+            
+            <div id="info-panel">
+                <h2 id="info-title"></h2>
+                <p id="info-description"></p>
+            </div>
+        </div>
+        
+        <button class="btn-cerrar" onclick="cerrarVideo()">Cerrar</button>
+    </div>
+    <script>
+        const descripciones = {
+            'Presidencia': 'Es la cabeza del poder ejecutivo a nivel local. Su función es representar legalmente al municipio y dirigir la administración pública.\n\nVisión Estratégica: Establece el Plan Municipal de Desarrollo (qué se va a construir, qué servicios se van a mejorar).\n\nEjecución: Supervisa que las direcciones (obras públicas, seguridad, salud) cumplan con sus tareas.\n\nDiplomacia: Gestiona recursos y convenios con el Gobierno Estatal y Federal.\n\nLiderazgo: Preside las sesiones de Cabildo, donde se toman las decisiones más importantes del municipio.',
+            'Regidurias': 'Si la Presidencia es el "ejecutivo", las Regidurías son parte del "legislativo" municipal. Son los representantes de la ciudadanía en el Cabildo.\n\nNormatividad: Proponen, discuten y votan reglamentos y leyes locales (bandos de policía y buen gobierno).\n\nVigilancia: Supervisan que las áreas del ayuntamiento funcionen correctamente según su comisión (ej. Regidor de Hacienda, Regidor de Educación). \n\nGestión Social: Atienden las peticiones directas de los vecinos y las llevan ante el pleno para buscar soluciones.',
+            'Reclutamiento': 'Es el área administrativa encargada del vínculo entre los ciudadanos y sus obligaciones cívico-militares.\n\nCartilla Militar: Su función principal suele ser tramitar la Cartilla del Servicio Militar Nacional (en países como México).\n\nConvocatoria: Organiza los sorteos (bolas blancas o negras) y coordina con las autoridades militares el proceso de instrucción.\n\nRegistro Civil-Militar: Mantiene una base de datos de los jóvenes en edad de cumplir con sus obligaciones ciudadanas.',
+            'Fundo': 'A diferencia de las anteriores, esta no es una persona, sino una figura jurídica y territorial. Se refiere a la extensión de tierra propiedad del municipio destinada al asentamiento humano.Propiedad Pública: Es el terreno original donde se asienta la población y sus servicios.\n\nRegularización: La oficina encargada del Fundo Legal gestiona la tenencia de la tierra, asegurando que los terrenos tengan dueños legítimos y se respeten las áreas públicas.\n\nCrecimiento Urbano: Controla hacia dónde y cómo crece el pueblo o ciudad, evitando asentamientos en zonas de riesgo o áreas protegidas.'
+        };
+        
+        function reproducirVideo(idVideo) {
+            const contenedor = document.getElementById('contenedor-video');
+            const todosLosVideos = document.querySelectorAll('video');
+            
+            // 1. Ocultar todos los videos y pausarlos primero
+            todosLosVideos.forEach(v => {
+                v.style.display = 'none';
+                v.pause();
+                v.currentTime = 0;
+            });
+            // 2. Mostrar el contenedor y el video seleccionado
+            const videoSeleccionado = document.getElementById(idVideo);
+            contenedor.style.display = 'flex';
+
+            // Reiniciar la animación para que siempre se reproduzca al cambiar de botón
+            contenedor.classList.remove('visible');
+            const infoPanel = document.getElementById('info-panel');
+            infoPanel.classList.remove('visible');
+            // Forzar reflow para que la animación se reinicie
+            void contenedor.offsetWidth;
+
+            contenedor.classList.add('visible');
+            videoSeleccionado.style.display = 'block';
+
+            // 3. Mostrar el panel de información
+            const infoTitle = document.getElementById('info-title');
+            const infoDescription = document.getElementById('info-description');
+            infoTitle.textContent = idVideo;
+            infoDescription.textContent = descripciones[idVideo];
+            infoPanel.classList.add('visible');
+
+            // 4. Reproducir
+            videoSeleccionado.play().catch(error => {
+                console.log("Error: Verifica que el archivo " + idVideo + ".mp4 exista.");
+            });
+        }
+        
+        function cerrarVideo() {
+            const contenedor = document.getElementById('contenedor-video');
+            const todosLosVideos = document.querySelectorAll('video');
+            const infoPanel = document.getElementById('info-panel');
+            
+            // Ocultar el panel y el contenedor con animación
+            contenedor.classList.remove('visible');
+            infoPanel.classList.remove('visible');
+
+            // Esperar a que termine la animación antes de ocultar el contenedor y pausar videos
+            const transitionDuration = 250;
+            setTimeout(() => {
+                todosLosVideos.forEach(v => {
+                    v.style.display = 'none';
+                    v.pause();
+                    v.currentTime = 0;
+                });
+                contenedor.style.display = 'none';
+            }, transitionDuration);
+        }
+    </script>
+</body>
+</html>
